@@ -47,7 +47,7 @@ export function planFormatting(input, limit=250) {
       const key=JSON.stringify([tabId,segmentId??""]),ranges=runSeen.get(key)??[];
       if(ranges.some(([s,e])=>startIndex<e&&endIndex>s))throw Error("overlapping run inventory; compose semantic styles first");
       ranges.push([startIndex,endIndex]);runSeen.set(key,ranges);
-      if(!evidence||!Object.hasOwn(sizes,role)||!Object.hasOwn(colors,semanticColor)||typeof bold!=="boolean"||typeof italic!=="boolean"||Boolean(segmentId)!==(role==="note")||run.glyph||semanticColor==="honorific"){
+      if(!evidence||!Object.hasOwn(sizes,role)||!Object.hasOwn(colors,semanticColor)||typeof bold!=="boolean"||typeof italic!=="boolean"||Boolean(segmentId)!==(role==="note")||run.glyph!==false||semanticColor==="honorific"){
         unresolved.push({tabId,segmentId,startIndex,endIndex,role,reason:"run requires specialized semantic or glyph verification"});continue;
       }
       const style={weightedFontFamily:{fontFamily:"Amiri"},fontSize:pt(sizes[role]),foregroundColor:{color:{rgbColor:colors[semanticColor]}},bold,italic};
