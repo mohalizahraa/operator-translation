@@ -9,7 +9,7 @@ This profile specializes translation procedure. It does not weaken source author
 
 ## Universal house standard, speed and routing
 
-**One shared mandatory Arabic→English translation and formatting standard governs every book handled in the Haydari Translation Workbench, regardless of whether Zahraa or Mohammed owns or requests it.** Collaborator/book identity affects discovery and attribution only; it never selects lower or alternate quality requirements. The live formatting house profile is REAL SCALE v3, inheriting v2 and v1 except explicit later overrides.
+**One shared mandatory Arabic→English translation and formatting standard governs every book handled in the Haydari Translation Workbench, regardless of whether Zahraa or Mohammed owns or requests it.** Collaborator/book identity affects discovery and attribution only; it never selects lower or alternate quality requirements. The live formatting house profile is REAL SCALE v4, inheriting v3, v2 and v1 except explicit later overrides.
 
 **Quality is a hard acceptance constraint; optimize speed subject to it.** Target exceptional publication-grade faithfulness to the authoritative Arabic, exact scholarly terminology and nuance, elegant natural English, all source-bearing surfaces, line-by-line revision, genuine native document semantics, and full verification. Save time through deterministic source/target lookup, verified glossary reuse, efficient batches, mechanical QA and avoiding redundant work. Do not trade away a fidelity or production gate for throughput.
 
@@ -17,8 +17,8 @@ The router is small by design; the following children preserve **all** rules fro
 
 | Active task | Required owner(s) |
 | --- | --- |
-| Arabic translation, drafting, semantic revision | `profiles/arabic-translation-fidelity.md` + `profiles/arabic-translation-assurance.md`; add Workbench and substrate as needed to retrieve, edit and checkpoint |
-| Full formatting pass | `profiles/arabic-translation-formatting.md` + fidelity (for notes and sacred text) + assurance + relevant editing, Workbench and handoff owners |
+| Arabic translation, drafting, semantic revision | `profiles/arabic-translation-fidelity.md` + `profiles/arabic-translation-assurance.md` + substrate for all manuscript mutation; add Workbench as relevant |
+| Full formatting pass | `profiles/arabic-translation-formatting.md` + fidelity (for notes and sacred text) + assurance + substrate for all manuscript mutation + relevant Workbench and handoff owners |
 | Workbench project selection, collaborator context, live checkpoint or stage mutation | `profiles/arabic-translation-workbench.md` and relevant assurance/operation owners |
 | Source/target operation, tool selection, permissions | `profiles/arabic-translation-substrate.md` |
 | Multi-book continuity, handoff, artifact cleanup | `profiles/arabic-translation-continuity.md` |
