@@ -105,6 +105,8 @@ Notes are not peripheral cleanup. Translate and review author/source notes to th
 
 ## 4. Preserve scholarly/religious terminology faithfully
 
+**Gender-inclusive Qurʾānic translation (founder, 2026-12-02; all editions):** translate generically human or mixed-gender referents with gender-neutral English, without exception for generic grammatical masculines: e.g. humankind rather than mankind, people/person rather than men/man, children rather than sons when offspring generally are meant, and inclusive pronouns where appropriate. Retain feminine or male-specific wording only when the Arabic intentionally specifies that gender and the distinction is semantically relevant to the context (e.g. a particular son, daughter, or an explicit contrast between genders). Never erase a meaningful gender distinction or change the Arabic quotation itself. Review every quoted Qurʾānic translation across body, notes, headings and other text surfaces against its Arabic and local context; flag every potentially gender-specific English term, resolve or document the semantic exception, and require zero unexplained gender-exclusive renderings before acceptance. Apply during initial translation, editorial revision and final QA, not as a blanket search-and-replace.
+
 Choose consistent English forms for recurring technical terms and names. Maintain a terminology decision ledger when the work is long enough that drift is plausible.
 
 As applicable:
