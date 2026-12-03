@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { assessSourceCarryForward, compareTimingRounds, planVerifiedBatches } from './verified-batch-plan.mjs';
+import { assessSourceCarryForward, compareTimingRounds, planVerifiedBatches, sourcePageScopeSha256 } from './verified-batch-plan.mjs';
 
 const sha = 'a'.repeat(64);
 const doc = 'fixture-book';
@@ -106,16 +106,75 @@ function round(elapsedMs, extra = {}) {
 test('timing recommends only comparable higher verified throughput with no worse backlog or rework', () => {
   const compare = (baseline,candidate) => compareTimingRounds({version:1,baseline,candidate});
   const base = round(3000), faster = round(2500);
-  assert.equal(compare(base,faster).recommendAdopting,true);
+  assert.equal(compare(base,faster).recommendAdopting,false);
+  assert.equal(compare(base,faster).comparisonFavoursCandidate,true);
+  assert.equal(compare(base,faster).evidenceMode,'exploratory_legacy_counts');
   assert.equal(compare(base,round(2500,{oldestPendingMsAfter:40})).recommendAdopting,false);
   assert.equal(compare(base,round(2500,{pendingAfter:2})).recommendAdopting,false);
   assert.equal(compare(base,round(3500)).recommendAdopting,false);
   assert.equal(compare(base,round(2500,{acceptanceChecksSha256:'b'.repeat(64)})).ok,false);
   assert.equal(compare(base,round(2500,{noPriorityDisplacement:false})).ok,false);
   faster.batches[0].stageMs.rework = 150;
-  assert.deepEqual(compare(base,faster).reasons,['rework_not_comparable_or_worse']);
+  assert.deepEqual(compare(base,faster).reasons,['rework_not_comparable_or_worse','legacy_counts_exploratory_only']);
   faster.batches[0].independentlyVerified = false;
   assert.equal(compare(base,faster).ok,false);
+});
+
+function receipt(revision, entries) {
+  const r = {documentKey:doc, revision, sourceSha256:sha, sourcePageCount:10,
+    pages:entries.map(([physicalPage,coverage]) => ({physicalPage,coverage}))};
+  r.acceptedScopeSha256 = sourcePageScopeSha256(r);
+  const link = {verified:true, documentKey:doc, revision, acceptedScopeSha256:r.acceptedScopeSha256};
+  return {...r, independentReview:{...link,receiptSha256:sha}, nativeReadback:{...link,nativeStateSha256:sha},
+    privateCheckpoint:{...link,receiptSha256:sha}};
+}
+const comparePages = (baseline,candidate) => compareTimingRounds({version:1,baseline,candidate});
+function pageRound(elapsedMs, scopes) {
+  const r = round(elapsedMs,{unit:'physical-source-page'});
+  r.batches.forEach((b,i) => { b.acceptedSourcePages = receipt('r-' + i,scopes[i]); });
+  return r;
+}
+test('receipt timing credits each complete source page once, excluding overlapping partial pages', () => {
+  const base = pageRound(3000, [[[1,'complete']],[[2,'complete']]]);
+  const larger = pageRound(2500, [[[1,'complete'],[2,'partial'],[3,'partial']],
+    [[1,'complete'],[2,'complete'],[3,'partial'],[4,'complete']]]);
+  const out = comparePages(base,larger);
+  assert.equal(out.evidenceMode,'source_page_receipts');
+  assert.equal(out.candidate.verified,3);
+  assert.equal(out.candidate.partialPagesNotCredited,3);
+  assert.equal(out.candidate.duplicatePagesNotCredited,1);
+  assert.equal(out.recommendAdopting,true);
+  assert.equal(out.acceptanceEstablished,false);
+  assert.doesNotMatch(JSON.stringify(out),/fixture-book|r-0|aaaaaaaa/);
+});
+test('receipt timing rejects missing, stale or scope-mismatched readback or checkpoint', () => {
+  const make = () => pageRound(2500, [[[1,'complete']],[[2,'complete']]]);
+  for (const corrupt of [
+    r => { delete r.nativeReadback; }, r => { r.nativeReadback.revision = 'other'; },
+    r => { delete r.privateCheckpoint; }, r => { delete r.independentReview; },
+    r => { r.pages[0].physicalPage = 3; }, r => { r.pages[0].physicalPage = 11; },
+  ]) {
+    const bad = make();
+    corrupt(bad.batches[0].acceptedSourcePages);
+    assert.equal(comparePages(make(),bad).code,'missing_or_invalid_source_page_receipt');
+  }
+  const bad = make();
+  delete bad.batches[1].acceptedSourcePages;
+  assert.equal(comparePages(make(),bad).ok,false);
+});
+
+test('one exact source hash cannot carry different physical page counts across rounds', () => {
+  const base = pageRound(3000, [[[1,'complete']],[[2,'complete']]]);
+  const other = pageRound(2500, [[[1,'complete']],[[2,'complete']]]);
+  for (const batch of other.batches) {
+    const r = batch.acceptedSourcePages;
+    r.sourcePageCount = 11;
+    r.acceptedScopeSha256 = sourcePageScopeSha256(r);
+    for (const field of ['independentReview','nativeReadback','privateCheckpoint']) {
+      r[field].acceptedScopeSha256 = r.acceptedScopeSha256;
+    }
+  }
+  assert.equal(comparePages(base,other).code,'missing_or_invalid_source_page_receipt');
 });
 
 test('CLI exit, actionable reports and privacy-safe failure without input text or identifiers', () => {
@@ -132,7 +191,7 @@ test('CLI exit, actionable reports and privacy-safe failure without input text o
     writeFileSync(path,JSON.stringify({version:1,baseline:round(3000),candidate:round(2500)}));
     run = go('compare');
     assert.equal(run.status,0);
-    assert.equal(JSON.parse(run.stdout).recommendAdopting,true);
+    assert.equal(JSON.parse(run.stdout).recommendAdopting,false);
     writeFileSync(path,'invalid fixture receipt');
     run = go('plan');
     assert.equal(run.status,1);
