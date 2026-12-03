@@ -28,6 +28,8 @@ Before scaling a method across a long work, prove it on a small representative s
 
 Verify both semantic output and structure after the pilot. Confirm that the Arabic source remains untouched.
 
+**Corrupted PDF text is a source-retrieval problem, not a license to infer wording.** When native extraction is corrupt, local OCR on rendered pages or targeted crops can supply candidate locators; use approximate matches only to find likely passages. Neither a match nor a miss establishes the presence, absence, wording, attribution, citation, quotation boundaries or coverage of the source. Check the authoritative rendered edition for the complete printed passage, including notes and adjoining pages or continuations, before mapping or editing. If visually unresolved, keep the evidence gate open and use the edition-matched witness procedure in assurance §11.
+
 If the pilot or later execution produces **partial replacements, zero-match edits, fragmented English, accumulating manual patches, unclear source→target mapping, or repeated structural damage**, stop scaling that route. Diagnose the shared cause and re-select the native editing route. Do not layer another helper/workaround on top of a structurally unreliable process merely to preserve momentum.
 
 ### 6.2 Google Docs-only manuscript authority (founder clarification, 2026-11-30)
@@ -55,6 +57,8 @@ Therefore, when using direct live-native edits:
 7. after a batch, re-read the mutated target and confirm the expected text changed before advancing.
 
 For long works, translate in coherent sections/chunks and checkpoint coverage so a skipped surface or failed mutation cannot disappear inside a large completion claim.
+
+**Private quotation batch map and round trip.** Before grouping compatible quotation corrections, bind each reviewed Arabic source location (exact edition, physical page/span and applicable notes/continuations) to the target quotation's native paragraph or segment anchors and current exact revision; record the intended wording or style change and the structures that must not change. Re-resolve any affected anchors if the revision shifts. After the guarded batch, re-read the exact resulting native spans: confirm the intended wording or unchanged wording for style-only edits, quotation scope, attachment and text of affected native footnotes, and distinct anchors or links. An aggregate footnote count does not establish preservation. Reconcile the result privately before advancing and group verified fixes ahead of the formatting profile's terminal pagination/contents check.
 
 ### 6.4 Serialize multi-book translation; synchronize verified page progress live
 
