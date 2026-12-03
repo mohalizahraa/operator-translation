@@ -3,6 +3,8 @@
 // text, source identifiers or revision IDs may be printed, committed or logged.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {assessSemanticStyleQa} from './reader-edition-semantic-style.mjs';
+import {assessReaderEditionV4} from './reader-edition-preflight-v4.mjs';
 
 const markerPatterns=[
   /\bEDITORIAL\s*(?:\/\s*)?(?:SOURCE(?:\s*\/\s*ENGLISH)?\s+CHECKPOINT|STATUS\s*[—–:-]\s*WORKING DRAFT|WORKING COPY\s*[—–:-]\s*NOT COMPLETE)\b/i,
@@ -44,7 +46,7 @@ function paragraphLists(elements,visit){
  }
  if(adjacent.length)visit(null,adjacent);
 }
-export function assessReaderEdition({document,expectedRevision,coverageAudited,proposedParagraphs=[]}={}){
+function assessLegacyReaderEdition({document,expectedRevision,coverageAudited,proposedParagraphs=[]}={}){
  const counts={operationalMarkers:0,nonBlackRuns:0,unresolvedColorRuns:0,headingPairs:0,invalidHeadingPairs:0,missingFootnotes:0,unknownTextSurfaces:0,paragraphs:0};
  const fail=(code)=>({ok:false,code,counts});
  if(!document||typeof expectedRevision!=='string'||!expectedRevision||document.revisionId!==expectedRevision||coverageAudited!==true)return fail('unverified_revision_or_coverage');
@@ -104,6 +106,21 @@ export function assessReaderEdition({document,expectedRevision,coverageAudited,p
  if(!counts.paragraphs)return fail('empty_native_document');
  const failures=counts.operationalMarkers+counts.nonBlackRuns+counts.unresolvedColorRuns+counts.invalidHeadingPairs+counts.missingFootnotes+counts.unknownTextSurfaces;
  return {ok:failures===0,code:failures?'READER_EDITION_PREFLIGHT_FAIL':'READER_EDITION_PREFLIGHT_PASS',counts};
+}
+// Default remains legacy for existing callers; use real-scale-v4 with its
+// source-backed optional expectedOpenerCount for current v4 editions.
+export function assessReaderEdition(input={}){
+ const {document,formatProfile='real-scale-legacy',semanticStyleEvidence,requireSemanticStyleEvidence=false}=input;
+ if(typeof requireSemanticStyleEvidence!=='boolean')return {ok:false,code:'invalid_semantic_style_requirement',counts:{}};
+ let base;
+ if(formatProfile==='real-scale-legacy')base=assessLegacyReaderEdition(input);
+ else if(formatProfile==='real-scale-v4')base=assessReaderEditionV4(input);
+ else return {ok:false,code:'unsupported_format_profile',counts:{}};
+ if(!['READER_EDITION_PREFLIGHT_PASS','READER_EDITION_PREFLIGHT_FAIL'].includes(base.code))return base;
+ const semantic=assessSemanticStyleQa(document,semanticStyleEvidence,requireSemanticStyleEvidence);
+ const counts={...base.counts,...semantic};
+ const ok=base.ok&&!semantic.volumeOverviewLoneFinalBullets&&!semantic.invalidCitedQuoteEvidence&&!semantic.unboldEnglishQuoteParagraphs;
+ return {ok,code:ok?'READER_EDITION_PREFLIGHT_PASS':'READER_EDITION_PREFLIGHT_FAIL',counts};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{
