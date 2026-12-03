@@ -1,4 +1,5 @@
 // Private receipt consistency only. This tool never edits, exports, or certifies a manuscript.
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -120,7 +121,47 @@ export function planVerifiedBatches(input) {
   };
 }
 
-function measure(round) {
+/** Stable digest of the exact source edition and page scope (order independent). */
+export function sourcePageScopeSha256({sourceSha256, sourcePageCount, pages}) {
+  const scope = pages.map(p => [p.physicalPage, p.coverage]).sort((a, b) => a[0] - b[0]);
+  return createHash('sha256').update(JSON.stringify([sourceSha256, sourcePageCount, scope])).digest('hex');
+}
+
+// Receipt mode validates the links between privately collected evidence, not its provenance.
+function creditPhysicalPages(receipt, ledger) {
+  if (!object(receipt) || !key(receipt.documentKey) || !key(receipt.revision) ||
+      !hash(receipt.sourceSha256) || !time(receipt.sourcePageCount) || receipt.sourcePageCount === 0 ||
+      !hash(receipt.acceptedScopeSha256) || !Array.isArray(receipt.pages) || !receipt.pages.length ||
+      receipt.pages.length > receipt.sourcePageCount || ledger.examined + receipt.pages.length > 100000) return null;
+  for (const [field, evidenceHash] of [['independentReview', 'receiptSha256'],
+    ['nativeReadback', 'nativeStateSha256'], ['privateCheckpoint', 'receiptSha256']]) {
+    const evidence = receipt[field];
+    if (!object(evidence) || evidence.verified !== true || !hash(evidence[evidenceHash]) ||
+        evidence.documentKey !== receipt.documentKey || evidence.revision !== receipt.revision ||
+        evidence.acceptedScopeSha256 !== receipt.acceptedScopeSha256) return null;
+  }
+  const count = ledger.counts.get(receipt.sourceSha256);
+  if (count !== undefined && count !== receipt.sourcePageCount) return null;
+  ledger.counts.set(receipt.sourceSha256, receipt.sourcePageCount);
+  ledger.examined += receipt.pages.length;
+  let credit = 0, partial = 0, duplicate = 0;
+  const localPages = new Set();
+  for (const page of receipt.pages) {
+    if (!object(page) || !time(page.physicalPage) || page.physicalPage < 1 ||
+        page.physicalPage > receipt.sourcePageCount || localPages.has(page.physicalPage) ||
+        !['complete', 'partial'].includes(page.coverage)) return null;
+    localPages.add(page.physicalPage);
+    if (page.coverage === 'partial') { partial++; continue; }
+    const identity = receipt.sourceSha256 + ':' + page.physicalPage;
+    if (ledger.complete.has(identity)) { duplicate++; continue; }
+    ledger.complete.add(identity);
+    credit++;
+  }
+  if (receipt.acceptedScopeSha256 !== sourcePageScopeSha256(receipt)) return null;
+  return {credit, partial, duplicate};
+}
+
+function measure(round, receiptBacked, sourceCounts) {
   const batches = round?.batches;
   if (!Array.isArray(batches) || batches.length < 2 || batches.length > MAX_BATCHES ||
       !key(round.unit) || !key(round.comparabilityKey) || !hash(round.acceptanceChecksSha256) ||
@@ -128,19 +169,29 @@ function measure(round) {
       !time(round.elapsedMs) || round.elapsedMs === 0 || !time(round.oldestPendingMsBefore) ||
       !time(round.oldestPendingMsAfter) || !time(round.pendingBefore) || !time(round.pendingAfter)) return null;
   const seen = new Set();
-  let verified = 0, rework = 0;
+  const ledger = {examined: 0, complete: new Set(), counts: sourceCounts};
+  let verified = 0, rework = 0, partialPagesNotCredited = 0, duplicatePagesNotCredited = 0;
   const stageMs = Object.fromEntries(STAGES.map(k => [k, 0]));
   for (const b of batches) {
-    if (!object(b) || !key(b.batchKey) || seen.has(b.batchKey) || !time(b.verifiedUnits) ||
+    if (!object(b) || !key(b.batchKey) || seen.has(b.batchKey) || (!receiptBacked && !time(b.verifiedUnits)) ||
         b.independentlyVerified !== true || !object(b.stageMs) ||
         STAGES.some(k => !time(b.stageMs[k])) ||
         Object.keys(b.stageMs).some(k => !STAGES.includes(k))) return null;
-    seen.add(b.batchKey); verified += b.verifiedUnits; rework += b.stageMs.rework;
+    seen.add(b.batchKey);
+    if (receiptBacked) {
+      const pages = creditPhysicalPages(b.acceptedSourcePages, ledger);
+      if (!pages) return null;
+      verified += pages.credit;
+      partialPagesNotCredited += pages.partial;
+      duplicatePagesNotCredited += pages.duplicate;
+    } else verified += b.verifiedUnits;
+    rework += b.stageMs.rework;
     for (const k of STAGES) stageMs[k] += b.stageMs[k];
   }
   if (![verified, rework, ...Object.values(stageMs)].every(time)) return null;
   const unitsPerHour = (verified / round.elapsedMs) * 3600000;
-  return {verified, unitsPerHour, reworkMsPerUnit: verified ? rework / verified : null, stageMs,
+  return {verified, unitsPerHour, ...(receiptBacked ? {partialPagesNotCredited, duplicatePagesNotCredited} : {}),
+    reworkMsPerUnit: verified ? rework / verified : null, stageMs,
     queueGrowth: round.pendingAfter - round.pendingBefore, queueAgeGrowthMs: round.oldestPendingMsAfter - round.oldestPendingMsBefore};
 }
 
@@ -148,7 +199,14 @@ function measure(round) {
 export function compareTimingRounds(input) {
   if (!object(input) || input.version !== VERSION) return fail('invalid_comparison_input');
   const {baseline, candidate} = input;
-  const a = measure(baseline), b = measure(candidate);
+  const receiptBacked = [baseline, candidate].some(round => Array.isArray(round?.batches) &&
+    round.batches.some(batch => object(batch) && Object.hasOwn(batch, 'acceptedSourcePages')));
+  if (receiptBacked && (baseline?.unit !== 'physical-source-page' || candidate?.unit !== 'physical-source-page')) {
+    return fail('receipt_unit_must_be_physical_source_page');
+  }
+  const sourceCounts = new Map();
+  const a = measure(baseline, receiptBacked, sourceCounts), b = measure(candidate, receiptBacked, sourceCounts);
+  if (receiptBacked && (!a || !b)) return fail('missing_or_invalid_source_page_receipt');
   if (!a || !b || baseline.unit !== candidate.unit ||
       baseline.comparabilityKey !== candidate.comparabilityKey ||
       baseline.acceptanceChecksSha256 !== candidate.acceptanceChecksSha256) return fail('rounds_not_comparable');
@@ -160,7 +218,11 @@ export function compareTimingRounds(input) {
   if (b.queueGrowth > 0 || b.queueGrowth > a.queueGrowth || b.queueAgeGrowthMs > 0 || b.queueAgeGrowthMs > a.queueAgeGrowthMs) {
     reasons.push('review_backlog_grew_or_aged');
   }
-  return {ok: true, code: 'VERIFIED_THROUGHPUT_COMPARISON', recommendAdopting: reasons.length === 0,
+  const comparisonFavoursCandidate = reasons.length === 0;
+  if (!receiptBacked) reasons.push('legacy_counts_exploratory_only');
+  return {ok: true, code: receiptBacked ? 'VERIFIED_THROUGHPUT_COMPARISON' : 'EXPLORATORY_THROUGHPUT_COMPARISON',
+    evidenceMode: receiptBacked ? 'source_page_receipts' : 'exploratory_legacy_counts',
+    comparisonFavoursCandidate, recommendAdopting: receiptBacked && comparisonFavoursCandidate,
     baseline: a, candidate: b, reasons, acceptanceEstablished: false};
 }
 
