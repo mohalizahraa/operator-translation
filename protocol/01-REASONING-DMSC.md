@@ -10,6 +10,8 @@ DMSC is THINK's **semantic reconciliation/compression kernel**, not the whole th
 
 Its objective is not brevity. It is the strongest useful model with the least accidental complexity while preserving every distinction required for correct downstream behavior.
 
+**Crux-first understanding, when understanding is the goal.** Reconstruct the question and observations, then seek the deepest source-warranted relationship, mechanism, tension, dependency, or principle that explains how the material fits together and what it changes. Compare that account with a mere inventory of topics: if it adds no explanatory/discriminating gain, the synthesis has not earned its abstraction (see §3 and §6). Preserve separate irreducible threads when one alleged crux would overmerge them; a causal story is a hypothesis unless the source/evidence warrants it. For purely extractive or simple factual tasks, do not invent a deeper explanation.
+
 > **Discern what survives; merge only sameness; synthesize only earned parents; consolidate each surviving truth at its highest correct owner.**
 
 ## 1. Frame the actual problem
@@ -321,6 +323,8 @@ A synthesis is better only if it reproduces the strengths/constraints of the sur
 ### CONSOLIDATE
 
 Give each surviving truth one highest correct canonical owner. Elsewhere, reference or project it rather than maintaining competing full copies.
+
+**Consolidation has two scopes, not two competing definitions.** In an answer or other one-off conceptual model, consolidate surviving meaning into the clearest adequate parent/child/relationship structure and presentation, without pretending the response creates a durable repository owner. When content is being persistently maintained, that same semantic consolidation also requires assigning each surviving truth to its highest correct canonical owner and keeping other projections faithful. Neither scope licenses flattening distinct mechanisms, source status, uncertainty, or causal direction.
 
 Use trees/graphs/sequences/tables only when their structure reflects the actual dependency, containment, relation, chronology, or decision topology. The representation is a projection; it does not become a second truth owner.
 

@@ -2,9 +2,9 @@
 
 ## 6. Choose the editing substrate before scaling
 
-For long structured translations, **translation quality** and **document-mutation reliability** are separate problems. Before substantial mutation, compare the viable execution architectures rather than defaulting to the first editing primitive that happens to work on a heading or paragraph.
+For long structured translations, **translation quality** and **document-mutation reliability** are separate problems. Before substantial mutation, choose among viable **native Google Docs** editing routes rather than defaulting to the first editing primitive that happens to work on a heading or paragraph.
 
-Evaluate materially live approaches—such as direct native API editing versus a stable structured interchange format such as DOCX—on at least:
+Evaluate materially live approaches—such as direct native API editing versus the Google Docs editor or its authorized native automation—on at least:
 
 - **structure preservation** — can it retain notes, tables, links, styles, objects, headers/footers, and semantic hierarchy?
 - **deterministic targeting** — can the intended source unit be mapped to exactly one target unit without fragile string matching?
@@ -28,28 +28,23 @@ Before scaling a method across a long work, prove it on a small representative s
 
 Verify both semantic output and structure after the pilot. Confirm that the Arabic source remains untouched.
 
-If the pilot or later execution produces **partial replacements, zero-match edits, fragmented English, accumulating manual patches, unclear source→target mapping, or repeated structural damage**, stop scaling that route. Diagnose the shared cause and re-select the editing substrate. Do not layer another helper/workaround on top of a structurally unreliable process merely to preserve momentum.
+**Corrupted PDF text is a source-retrieval problem, not a license to infer wording.** When native extraction is corrupt, local OCR on rendered pages or targeted crops can supply candidate locators; use approximate matches only to find likely passages. Neither a match nor a miss establishes the presence, absence, wording, attribution, citation, quotation boundaries or coverage of the source. Check the authoritative rendered edition for the complete printed passage, including notes and adjoining pages or continuations, before mapping or editing. If visually unresolved, keep the evidence gate open and use the edition-matched witness procedure in assurance §11.
 
-### 6.2 Preferred Google Docs / DOCX strategy
+If the pilot or later execution produces **partial replacements, zero-match edits, fragmented English, accumulating manual patches, unclear source→target mapping, or repeated structural damage**, stop scaling that route. Diagnose the shared cause and re-select the native editing route. Do not layer another helper/workaround on top of a structurally unreliable process merely to preserve momentum.
 
-For Google Docs, direct Docs API editing is appropriate when exact document indexes, segment identifiers, and structural reads provide deterministic targeting across the relevant body, notes, tables, headers/footers, and other segments, and each mutation can be verified reliably.
+### 6.2 Google Docs-only manuscript authority (founder clarification, 2026-11-30)
 
-For book-length work where Google Docs' internal segmentation makes paragraph-level translation brittle, prefer this pipeline:
+**All translation, drafting, editing, source-aligned corrections, and formatting for this founder's book program take place in native Google Docs.** The existing designated/Workbench-linked English Google Doc is the authoritative working manuscript and mutation target. If a book lacks a designated target, establish a native Google Doc before beginning work. Preserve its identity, revision history, native headings, footnotes, TOC, links and user edits. Do not create parallel working manuscripts or replace a designated target with a newly imported document without explicit founder authorization.
 
-1. export the untouched authoritative Arabic source as **DOCX**;
-2. translate the DOCX **structurally**, preserving the OOXML package relationships and formatting-bearing structure;
-3. process body text, tables, footnotes/endnotes, headers/footers, captions, and other text-bearing parts in place;
-4. run automated coverage, structure, and zero-Arabic QA on the resulting DOCX;
-5. import the verified English DOCX as a **new Google Doc**;
-6. use the Google Docs API only for final host-specific cleanup such as LTR direction, fonts, alignment, indentation, spacing, or other rendering normalization that is safer to perform natively.
+Use the Docs API, the real Google Docs editor, or authorized native automation as appropriate; select the most reliable route after the pilot in §6.1. Use exact live document indexes and segment identifiers, preserve native structure, batch compatible operations, and read back the actual target after mutation. Work on logical paragraphs/notes/cells rather than isolated runs. Scripts, source extraction, transient computation, read-only snapshots and validation ledgers may assist, but must not become competing manuscript stores or a deferred offline editing pipeline.
 
-When processing DOCX, treat the **logical paragraph/note/cell** as the translation unit while preserving its internal runs, bookmarks, links, note references, inline objects, and style relationships. Do not independently translate every run merely because the format stores a sentence across multiple runs; that produces fragmented English and can corrupt inline structure.
+**Word/DOCX and PDF are downstream exports only** for verification, review or delivery. Existing original source files in any format remain immutable source evidence. Do not edit an exported Word document as a substitute for editing the Google Doc; do not treat a PDF or DOCX review package as current manuscript progress. Export from the actual live revision and verify that revision's rendered output. If native editing, TOC insertion, refresh or other required operation fails, diagnose and exhaust authorized native routes; record the precise blocker, preserve the live manuscript, and never switch to an offline working manuscript to maintain apparent progress.
 
-A temporary Sheet, `GOOGLETRANSLATE()` helper, or other bulk bridge is **not** the core translation substrate when it weakens source-unit mapping, terminology control, or structural verification. Such a helper is acceptable only when mapping back to the structured target is deterministic and independently verified. Otherwise, retire it rather than turning it into another layer of patchwork.
+**Recovery from previous offline work:** preserve the existing offline artifacts as nonauthoritative recovery evidence. Reconcile each verified correction against the current designated native Doc and source, apply only the supported delta in place without overwriting user edits, then read back and verify the native result. Do not count the offline corrections as live-integrated or publication-certified until this reconciliation passes. No change to source identity, access permissions, or Workbench links follows solely from this rule.
 
 ### 6.3 Guard direct live-native mutation
 
-For Google Docs, DOCX, or other structured formats, the rendered/extracted text may not be byte-identical to the editable native representation. Footnote anchors, inline objects, smart punctuation, hidden runs, and segmented document structures can make a visually identical string fail an exact replacement.
+For Google Docs, the rendered/extracted text may not be byte-identical to the editable native representation. Footnote anchors, inline objects, smart punctuation, hidden runs, and segmented document structures can make a visually identical string fail an exact replacement.
 
 Therefore, when using direct live-native edits:
 
@@ -62,6 +57,10 @@ Therefore, when using direct live-native edits:
 7. after a batch, re-read the mutated target and confirm the expected text changed before advancing.
 
 For long works, translate in coherent sections/chunks and checkpoint coverage so a skipped surface or failed mutation cannot disappear inside a large completion claim.
+
+**Private quotation batch map and round trip.** Before grouping compatible quotation corrections, bind each reviewed Arabic source location (exact edition, physical page/span and applicable notes/continuations) to the target quotation's native paragraph or segment anchors and current exact revision; record the intended wording or style change and the structures that must not change. Re-resolve any affected anchors if the revision shifts. After the guarded batch, re-read the exact resulting native spans: confirm the intended wording or unchanged wording for style-only edits, quotation scope, attachment and text of affected native footnotes, and distinct anchors or links. An aggregate footnote count does not establish preservation. Reconcile the result privately before advancing and group verified fixes ahead of the formatting profile's terminal pagination/contents check.
+
+**Unify adjacent Google Docs lesson-heading paragraphs without flattening navigation.** Apply this REAL SCALE v4 route only to a verified logical opener currently represented by two adjacent, plain-text native headings in the same tab and segment. Confirm the exact revision, structural adjacency, heading IDs and exact paragraph bounds, and that the affected spans contain no embedded anchors or inline objects. Inspect incoming non-TOC links to the second heading; do not retire a referenced destination unless its link-preserving migration is verified. In a guarded, ordered native batch, let `k = first.endIndex - 1` be the verified UTF-16 index of the first heading's actual hard paragraph newline. Insert literal `U+000B` (soft line break) at `k` and then delete `[k+1, k+2)`, the shifted original hard newline. Use the same explicit native tab/segment on both requests. Confirm this transport preserves the soft-break character on a reversible pilot before using it on the authoritative manuscript. The two requests together preserve text length; reapply the formatting owner's centered 20 pt Amiri bold black styling to both visible lines without disturbing the opener's dedicated page boundary. Re-read after mutation: require one real native heading retaining the first heading ID, retirement of the second heading, unchanged label and title text, one soft break and no collateral structure changes. Inspect an export for the two-line opener; refresh the native contents only at the terminal pagination pass and verify one correct combined entry, displayed page number and destination. If any evidence or operation fails, do not accept the result or simulate the structure with hidden headings.
 
 ### 6.4 Serialize multi-book translation; synchronize verified page progress live
 
@@ -97,7 +96,7 @@ The live progress surface should make the whole assigned workload legible withou
 
 For this founder's book-translation workflow, **public access is part of delivery correctness, not an optional sharing step**.
 
-- **Editable English translation Docs:** every Google Doc created/imported for an English book and every Google Doc linked to the Haydari Workbench must be shared as **Anyone with the link → Editor** before the link is attached or the artifact is reported delivered. Specific-user sharing, organization/domain-only sharing, or a link that opens a Request access screen does not qualify.
+- **Editable English translation Docs:** every native Google Doc created for an English book and every Google Doc linked to the Haydari Workbench must be shared as **Anyone with the link → Editor** before the link is attached or the artifact is reported delivered. Specific-user sharing, organization/domain-only sharing, or a link that opens a Request access screen does not qualify.
 - **Generated/Drive-hosted book PDFs:** every book PDF created for user-facing delivery/publication must be shared at least as **Anyone with the link → Viewer/Reader** so it opens without sign-in or access approval. If the PDF is accompanied by an editable source Doc, the source Doc still follows the Editor rule above.
 - **Verify the permission, do not infer it from the URL.** After create/copy/import/export/upload, read current Drive permission metadata and require an `anyone` permission at the required role before linking or claiming delivery. Copy/import operations can reset sharing and therefore reopen this gate.
 - **Workbench linking is conjunctive:** before Operator links an English Book to the Workbench, first verify Drive metadata shows `anyone + writer`; then verify the Workbench/public-recipient path opens without authentication. The Workbench's anonymous reachability probe is a secondary Request-access guard and does **not** substitute for Drive role metadata when Editor permission is required.
