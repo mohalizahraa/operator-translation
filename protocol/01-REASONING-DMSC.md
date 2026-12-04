@@ -377,6 +377,20 @@ The internal decomposition need not be shown to the user unless it improves unde
 
 Do not confuse a tidy formulation with the conceptual floor, or more tokens with more intelligence.
 
+### 7.2 Depth budget scales with stakes (founder 2026-12-04)
+
+Recursion depth is bounded by what is at stake, not by the existence of another possible pass:
+
+- **Atomic or low-stakes** (quick answer, reversible tweak): one integrated pass; stop when the answer is correct and complete.
+- **Ordinary substantive work** (an analysis, a feature, a document): pass, integrate, one closure check on the affected cone.
+- **Consequential or hard-to-reverse** (canonical truth, Core/router changes, migrations, release claims, founder-owned meaning): full recursive closure as in §7, across the affected work graph.
+
+Usage, time and context are real costs. Escalate a tier when evidence shows the lower tier missed something material; never escalate merely to appear thorough. Report which tier was applied when it matters.
+
+### 7.3 Founder shorthand — `DMSC` / `reconcile`
+
+When the founder says **`DMSC <scope>`** or **`reconcile <scope>`**, apply the full dependency-routed Operator Protocol to that scope with THINK active, and carry the scope to the floor at the tier §7.2 assigns. A single four-verb cycle is only a DMSC pass; `DMSC` as an instruction or completion claim means the scope reached its floor, so "DMSC to the floor" is emphatic, not a stronger mode. Discern · Merge · Synthesize · Consolidate is THINK's reconciliation kernel, not the whole of reasoning. If the founder explicitly asks for narrow reasoning-only DMSC, scope it to THINK + Core + minimal communication, still to its floor. This defines founder command language, not ordinary internal uses of the word "reconcile".
+
 ## Governing statement
 
 > **Model at the deepest justified level, formalize only after the entities/relations/roles and boundary conditions are sound, choose reasoning by decision value, preserve warrant/uncertainty/dependencies, recursively attack the highest-leverage remaining weakness, DMSC to the semantic floor, and stop at saturation.**
