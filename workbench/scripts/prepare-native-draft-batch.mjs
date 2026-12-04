@@ -14,6 +14,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {assertSafeSourceAppend} from './source-unit-overlap-preflight.mjs';
 
+export const LEGACY_ENGLISH_ONLY_PROFILE='legacy-english-only';
 const FAMILY='Amiri';
 const MAX_TEXT=300_000;
 const MAX_NOTES=250;
@@ -67,7 +68,8 @@ function listGroups(entries,spans,tabId){
  * Requires a caller-authenticated fresh live Docs snapshot and a COMPLETE
  * audited source-to-target coverage manifest; preflight cannot prove either.
  */
-export function planNativeDraftBatch({document,projectId,manifest,proposed,tabId,entries,notes=[]}){
+export function planNativeDraftBatch({document,projectId,manifest,proposed,tabId,entries,notes=[],formatProfile}){
+  if(formatProfile!==LEGACY_ENGLISH_ONLY_PROFILE)fail('EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED');
   if(!validStr(document?.revisionId)||document.revisionId.length<12)fail('MISSING_LIVE_TARGET_REVISION');
   if(!Array.isArray(entries)||entries.length===0||entries.length>500)fail('INVALID_ENTRIES');
   if(!Array.isArray(notes)||notes.length>MAX_NOTES)fail('INVALID_NOTES');
@@ -111,12 +113,13 @@ export function planNativeDraftBatch({document,projectId,manifest,proposed,tabId
   const noteReplyOffset=requests.length;
   requests.push(...anchors.map(a=>({createFootnote:{location:{index:a.at,tabId}}})));
   return {writeControl:{requiredRevisionId:document.revisionId},requests,
-    privateNotePlan:{replyOffset:noteReplyOffset,insertIndex,notes:anchors.map(a=>({noteIndex:a.noteIndex,text:a.text}))},
+    privateNotePlan:{formatProfile,replyOffset:noteReplyOffset,insertIndex,notes:anchors.map(a=>({noteIndex:a.noteIndex,text:a.text}))},
     privateReceipt:{projectId,sourceUnitId:proposed.sourceUnitId,sourcePages:[proposed.fromPage,proposed.toPage],
       entries:entries.length,notes:notes.length,utf16Units:text.length,sourceAcceptance:'OPEN'}};
 }
 
 export function planPopulateNativeNotes({firstPhaseResult,privateNotePlan,tabId}){
+  if(privateNotePlan?.formatProfile!==LEGACY_ENGLISH_ONLY_PROFILE)fail('EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED');
   // Never fall back to the ORIGINAL requiredRevisionId. That value can be
   // present even when phase 1 did not confirm a successful native write.
   const revision=firstPhaseResult?.revisionId;
@@ -159,7 +162,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
         proposed=JSON.parse(readFileSync(proposalFile,'utf8')),
         batch=JSON.parse(readFileSync(batchFile,'utf8'));
       const res=planNativeDraftBatch({document:doc,projectId:proposed.projectId,manifest,proposed,
-        tabId:batch.tabId,entries:batch.entries,notes:batch.notes});
+        tabId:batch.tabId,entries:batch.entries,notes:batch.notes,formatProfile:batch.formatProfile});
       writeFileSync(outputFile,JSON.stringify({...res,tabId:batch.tabId}),{flag:'wx',mode:0o600});
       console.log('PRIVATE_NATIVE_BATCH_PLAN_READY '+JSON.stringify(res.privateReceipt));
     }

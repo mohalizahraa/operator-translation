@@ -6,6 +6,7 @@
  */
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {LEGACY_ENGLISH_ONLY_PROFILE} from './prepare-native-draft-batch.mjs';
 const fail=code=>{throw new Error('NATIVE_BATCH_QA_BLOCKED:'+code)};
 const nonblank=x=>typeof x==='string'&&x.trim().length>0;
 const int=x=>Number.isSafeInteger(x)&&x>=0;
@@ -47,7 +48,9 @@ function inspectNote(note,expectedText){
     if(f.fontSize?.magnitude!==10||f.weightedFontFamily?.fontFamily!=='Amiri')fail('FOOTNOTE_FONT_MISMATCH');
   }
 }
-export function inspectNativeDraftBatch({document,tabId,entries,notes=[],phase1Plan,phase1Result,phase2Result}){
+export function inspectNativeDraftBatch({document,tabId,entries,notes=[],phase1Plan,phase1Result,phase2Result,formatProfile}){
+  if(formatProfile!==LEGACY_ENGLISH_ONLY_PROFILE||phase1Plan?.privateNotePlan?.formatProfile!==LEGACY_ENGLISH_ONLY_PROFILE)
+    fail('EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED');
   const hasNotes=Array.isArray(phase1Plan?.privateNotePlan?.notes)&&
     phase1Plan.privateNotePlan.notes.length>0;
   const confirmed=hasNotes?phase2Result?.revisionId:phase1Result?.revisionId;
@@ -116,7 +119,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       phase1=JSON.parse(readFileSync(phase1File,'utf8')),
       phase2=phase2File?JSON.parse(readFileSync(phase2File,'utf8')):null;
     console.log('NATIVE_BATCH_QA_RESULT '+JSON.stringify(inspectNativeDraftBatch({document:doc,tabId,
-      entries:batch.entries,notes:batch.notes,phase1Plan:plan,phase1Result:phase1,phase2Result:phase2})));
+      entries:batch.entries,notes:batch.notes,formatProfile:batch.formatProfile,phase1Plan:plan,phase1Result:phase1,phase2Result:phase2})));
   }catch(e){
     const msg=String(e?.message||'');
     console.error('NATIVE_BATCH_QA_BLOCKED '+(/^(?:NATIVE_BATCH_QA_BLOCKED:[A-Z_]+)$/.test(msg)?msg:'INVALID_OR_INACCESSIBLE_PRIVATE_INPUT'));

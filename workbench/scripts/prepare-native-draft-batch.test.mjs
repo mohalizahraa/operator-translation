@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planNativeDraftBatch,planPopulateNativeNotes} from './prepare-native-draft-batch.mjs';
+import {LEGACY_ENGLISH_ONLY_PROFILE,planNativeDraftBatch,planPopulateNativeNotes} from './prepare-native-draft-batch.mjs';
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -10,7 +10,7 @@ const sha='a'.repeat(64), revision='revision-verifiable-123456789';
 const unit={mode:'append',projectId:12,sourceUnitId:'p115-120',fromPage:115,toPage:120,sourceSha256:sha,currentTargetRevision:revision};
 const manifest={projectId:12,sourceSha256:sha,targetRevision:revision,coverageAudited:true,existingUnits:[{sourceUnitId:'prior',fromPage:1,toPage:114}]};
 const snap=()=>({documentId:'private-doc',revisionId:revision,tabs:[{tabProperties:{tabId:'t.0'},documentTab:{body:{content:[{startIndex:0,endIndex:20,paragraph:{elements:[{textRun:{content:'Old text\n'}}]}},{startIndex:20,endIndex:21,paragraph:{elements:[{textRun:{content:'\n'}}]}}]}}}]});
-const specimen=()=>({document:snap(),projectId:12,manifest:structuredClone(manifest),proposed:structuredClone(unit),tabId:'t.0',entries:[{type:'heading',text:'New chapter'},{type:'body',text:'A very good footnote anchor in words.'},{type:'bullet',text:'One ethical practice'},{type:'bullet',text:'Another ethical practice'},{type:'numbered',text:'Question for readers'}],notes:[{entryIndex:1,anchorText:'anchor',text:'Primary source attribution and edition.'}]});
+const specimen=()=>({formatProfile:LEGACY_ENGLISH_ONLY_PROFILE,document:snap(),projectId:12,manifest:structuredClone(manifest),proposed:structuredClone(unit),tabId:'t.0',entries:[{type:'heading',text:'New chapter'},{type:'body',text:'A very good footnote anchor in words.'},{type:'bullet',text:'One ethical practice'},{type:'bullet',text:'Another ethical practice'},{type:'numbered',text:'Question for readers'}],notes:[{entryIndex:1,anchorText:'anchor',text:'Primary source attribution and edition.'}]});
 test('batch plans one insert, native headings, grouped lists, and notes without inherited 1pt',()=>{
   const p=planNativeDraftBatch(specimen());
   assert.equal(p.privateReceipt.entries,5);
@@ -132,4 +132,11 @@ test('note-free batch deliberately omits second native write',()=>{
   assert.deepEqual(next.requests,[]);
   assert.equal(next.privateReceipt.skipPhase2,true);
   assert.equal(next.writeControl.requiredRevisionId,response.revisionId);
+});
+
+test('requires explicit legacy scope in both planning phases',()=>{
+  assert.throws(()=>planNativeDraftBatch({...specimen(),formatProfile:undefined}),/EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED/);
+  assert.throws(()=>planNativeDraftBatch({...specimen(),formatProfile:'real-scale-v4'}),/EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED/);
+  const p=planNativeDraftBatch(specimen());
+  assert.throws(()=>planPopulateNativeNotes({privateNotePlan:{...p.privateNotePlan,formatProfile:'real-scale-v4'}}),/EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED/);
 });

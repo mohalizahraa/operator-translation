@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planNativeDraftBatch} from './prepare-native-draft-batch.mjs';
+import {LEGACY_ENGLISH_ONLY_PROFILE,planNativeDraftBatch} from './prepare-native-draft-batch.mjs';
 import {inspectNativeDraftBatch} from './verify-native-draft-batch.mjs';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -14,7 +14,7 @@ const docBefore={revisionId:rev,tabs:[{tabId:'t.0',body:{content:[{endIndex:1,se
 const manifest={projectId:12,sourceSha256:sha,targetRevision:rev,coverageAudited:true,existingUnits:[{fromPage:1,toPage:1,sourceUnitId:'old'}]};
 const proposed={mode:'append',projectId:12,sourceUnitId:'fixture-2',sourceSha256:sha,fromPage:2,toPage:2,currentTargetRevision:rev};
 function fixture(){
-  const plan=planNativeDraftBatch({document:docBefore,projectId:12,manifest,proposed,tabId:'t.0',entries,notes});
+  const plan=planNativeDraftBatch({formatProfile:LEGACY_ENGLISH_ONLY_PROFILE,document:docBefore,projectId:12,manifest,proposed,tabId:'t.0',entries,notes});
   const phase1Result={revisionId:'phase-one-rev-12345',replies:plan.requests.map(()=>({}))};
   const noteId='kix.synthetic';
   phase1Result.replies[plan.privateNotePlan.replyOffset]={createFootnote:{footnoteId:noteId}};
@@ -39,7 +39,7 @@ function fixture(){
   body.push({startIndex:idx,endIndex:idx+1,paragraph:{elements:[{textRun:{content:'\n'}}]}});
   const footnotes={[noteId]:{content:[{paragraph:{elements:[{textRun:{content:' '+notes[0].text+'\n',textStyle:{weightedFontFamily:{fontFamily:'Amiri'},fontSize:{magnitude:10,unit:'PT'}}}}]}}]}};
   const document={revisionId:finalRev,tabs:[{tabId:'t.0',body:{content:body},footnotes}]};
-  return {document,tabId:'t.0',entries,notes,phase1Plan:plan,phase1Result,phase2Result};
+  return {formatProfile:LEGACY_ENGLISH_ONLY_PROFILE,document,tabId:'t.0',entries,notes,phase1Plan:plan,phase1Result,phase2Result};
 }
 test('one source-controlled native batch verifies while explicitly leaving semantic/release gates open',()=>{
   const r=inspectNativeDraftBatch(fixture());
@@ -74,7 +74,7 @@ test('the read-only verifier CLI consumes only private input files and emits a s
   const f=fixture(),dir=mkdtempSync(join(tmpdir(),'native-qa-cli-'));
   try{
     const paths=['doc.json','batch.json','plan.json','first.json','second.json'].map(p=>join(dir,p));
-    const objs=[f.document,{entries:f.entries,notes:f.notes},f.phase1Plan,f.phase1Result,f.phase2Result];
+    const objs=[f.document,{formatProfile:f.formatProfile,entries:f.entries,notes:f.notes},f.phase1Plan,f.phase1Result,f.phase2Result];
     paths.forEach((p,i)=>writeFileSync(p,JSON.stringify(objs[i])));
     const script=fileURLToPath(new URL('./verify-native-draft-batch.mjs',import.meta.url));
     const run=spawnSync(process.execPath,[script,...paths,'t.0'],{encoding:'utf8'});
@@ -87,7 +87,7 @@ test('the read-only verifier CLI consumes only private input files and emits a s
 
 test('note-free source batch verifies after phase one without inventing a phase-two revision',()=>{
   const f=fixture();
-  const revised=planNativeDraftBatch({document:docBefore,projectId:12,manifest,proposed,tabId:'t.0',entries,notes:[]});
+  const revised=planNativeDraftBatch({formatProfile:LEGACY_ENGLISH_ONLY_PROFILE,document:docBefore,projectId:12,manifest,proposed,tabId:'t.0',entries,notes:[]});
   f.phase1Plan=revised;
   f.phase1Result={revisionId:'confirmed-note-free-revision',replies:revised.requests.map(()=>({}))};
   f.phase2Result=null;
@@ -98,4 +98,11 @@ test('note-free source batch verifies after phase one without inventing a phase-
   const result=inspectNativeDraftBatch(f);
   assert.equal(result.nativeStructureVerified,true);
   assert.equal(result.notes,0);
+});
+
+test('verifier will not certify a V4 target or an unlabelled legacy plan',()=>{
+  const f=fixture();
+  assert.throws(()=>inspectNativeDraftBatch({...f,formatProfile:'real-scale-v4'}),/EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED/);
+  delete f.phase1Plan.privateNotePlan.formatProfile;
+  assert.throws(()=>inspectNativeDraftBatch(f),/EXPLICIT_LEGACY_ENGLISH_ONLY_PROFILE_REQUIRED/);
 });
