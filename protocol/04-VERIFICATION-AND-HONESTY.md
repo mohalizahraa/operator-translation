@@ -229,7 +229,7 @@ Bind the claim to a source-derived qualifier set or equivalent reconstruction pr
 - “still counts, but is less preferred” graded states;
 - explicit open/exploratory material vs settled truth.
 
-A semantic-completeness claim passes only when a fresh consumer using the candidate would answer representative material edge probes compatibly with the source. Topic mention, a strong parent summary, or preservation of most cases is not enough. Conversely, do not require verbatim retention of redundant examples that add no unique condition, rationale, status, or reconstruction value.
+A semantic-completeness claim passes only when a fresh consumer using the candidate would answer representative material edge probes compatibly with the source. For claimed explanatory or predictive transfer, additionally apply THINK §6's forward-generation test with a nonseed case, a discriminator and a scope-limit case where material. Constructed or familiar examples test consistency/reconstruction, not independent empirical validity; predeclare a prediction when prospective testing is needed. Report the closure/proof layers identified in THINK §7 separately. Topic mention, a strong parent summary, or preservation of most cases is not enough. Conversely, do not require verbatim retention of redundant examples that add no unique condition, rationale, status, or reconstruction value.
 
 ## 8.2 Automatic final routing integrity pass — paired with DMSC floor (founder directive 2026-10-09)
 
@@ -244,7 +244,7 @@ Before declaring closure:
 4. **Run decisive canaries at the right failure layer.** A router/static check tests reachability and missing authority text, but not real use by a new task. Simulate at least one **fresh consumer** entry from the affected task/category when consequential and check it retrieves the right project evidence and asks/does not ask as required. Where real behavioral execution cannot be tested, keep that proof explicitly OPEN.
 5. **Repair then rerun both passes.** A discovered omission or contradiction is part of the current parent scope if authorized and currently admissible. Fix the highest correct owner; re-run the affected router pass and the final DMSC-to-floor pass on the new candidate. Stop when both saturate, or explicitly report unresolved blocks/permissions/uncertainty instead of declaring full closure.
 
-This check-in **always applies to substantive completion**, with proportional depth. For a truly atomic answer it can be a fast mental preflight; for Operator/protocol edits it must reach the already-mandatory **whole-current-repo DMSC floor**, including canonical/mirror topology, live executable routes and stale/historical traps. Only existing project checks or authorized CI hooks are “automatic” in the machine-enforced sense: never claim a daemon or monitoring task exists without a real implementation.
+This check-in **always applies to substantive completion**, with proportional depth. For a truly atomic answer it can be a fast mental preflight; for Operator/protocol edits apply EXECUTION §2.2's impact-scoped revalidation, including canonical/mirror topology, live executable routes and stale/historical traps within the impact cone; widen to the whole repository when its stated triggers apply. Only existing project checks or authorized CI hooks are “automatic” in the machine-enforced sense: never claim a daemon or monitoring task exists without a real implementation.
 
 ## 9. Product/software completion is multi-layer evidence
 

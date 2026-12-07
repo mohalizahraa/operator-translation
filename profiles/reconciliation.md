@@ -287,6 +287,8 @@ Use this only when leaving the stale proposition active would materially mislead
 
 ## 5. Rewrite canonical owners, then reconstruction-audit
 
+During large reconciliations maintain a versioned working synthesis linked to the source/proposition ledger and current owners, using THINK §6.1. Reconcile batches into that candidate as they are understood; mark unchanged, changed and unresolved propositions rather than growing parallel audit narratives. Preserve independent source records and live rival models; if the user chose intake first, keep the synthesis provisional until the authorized sifting phase (KNOWLEDGE §9.1). A checkpoint is an evidence/continuity projection, not a competing authority. At closure distinguish required coverage from semantic/structural closure and any separately required implementation proof (THINK §7).
+
 After extraction/reconciliation:
 
 - write surviving current truth into the highest correct canonical owners;
