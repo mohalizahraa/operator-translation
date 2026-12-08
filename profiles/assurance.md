@@ -272,6 +272,8 @@ When the claim uses **current / available / strongest-known** language, challeng
 
 The benchmark must include materially different reasoning surfaces and enough difficulty/boundary variation to expose both under-reasoning and over-reasoning. Prefer a mix of causal/evidential reasoning, conceptual modeling, decision-making under uncertainty, dependency/planning, belief revision, and technical problem solving when the claim is general-purpose. Preserve failures/errors and resource/context costs in the denominator.
 
+**Optimize the reasoning architecture, not only its latest addition (founder-approved 2026-12-08).** When a material self-improvement batch warrants comparative research, compare the strongest current composition with a simpler baseline, targeted removals and plausible alternative/selective combinations under comparable task/evidence/tool budgets. Look for interactions and regime-specific gains/losses rather than attributing every aggregate difference to one component; keep hard constraints, severe regressions, actual context/latency/compute cost and supervision burden visible. Prefer a bounded, discriminating experiment to combinatorial exhaustive search; propose the smallest evidenced change (including retirement or narrowing), subject to approval, and repeat on the new baseline when a meaningful uncertainty remains. This is an experimental method, not a claim of adaptive efficacy or an instruction to revive an unaccepted experimental controller. Existing privacy, free-capacity, independent scoring and exact-head acceptance prerequisites remain binding.
+
 A decisive best-in-class claim additionally requires:
 
 1. repeated live trials on the relevant measurement plane;
