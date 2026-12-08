@@ -146,6 +146,8 @@ A dashboard/status projection is operational telemetry, not project truth and no
 
 ### 2.5 Instrument reusable operational learning at existing lifecycle boundaries
 
+For approved learning integration, route each proposal to its canonical owner and preserve its own immutable approval and transition identity. Verify the actual integration and affected consumer refresh at the relevant artifact/host boundary; generic run completion is not enough. Use existing worker-result and handoff boundaries for scoped methodological observations per KNOWLEDGE, without granting workers permission to promote or export private material. Reconcile unfinished propagation, review and retest obligations at existing lifecycle checkpoints; avoid a separate polling system solely to simulate liveness.
+
 When an authorized manager, scheduler, runner, verifier, retry loop, transition hook, or other observation path already exposes concrete execution state, use that path to emit **bounded machine-observed learning signals** when the state itself is evidence of a potentially reusable failure/success mechanism. Examples include repeated route failures, retries without semantic progress, task failure, reopened supposedly-fixed behavior, stale/reinvalidated state, recurring maintenance repair, or another event-triggered signal THINK says should trigger a proactive checkpoint.
 
 Do not wait for the founder to describe every observable failure class in prose when Operator already has the evidence and capability to notice it. Equally, do not turn every ordinary failure, wait state, idle tick, or successful transition into an improvement candidate. Record the smallest signal that can change future behavior, with stable observation/provenance identity when practical.
