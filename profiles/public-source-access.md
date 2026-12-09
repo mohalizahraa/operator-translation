@@ -43,6 +43,16 @@ For social platforms with hostile login/JavaScript frontends—**including X/Twi
 
 A mirror, embed, cache, or syndication endpoint is an **access path to the source**, not a new independent witness merely because it lives on another hostname. Apply Research's source-dependence rules.
 
+## 3.1 Reuse an authorized acquisition substrate for blocked bulk sources
+
+For whole-channel/corpus or repeated public-source intake, when direct/search routes cannot expose the complete evidence or the current session lacks network execution, **inspect the actual relevant project repository tree and existing acquisition workflows before cycling through more equivalent web endpoints or escalating to the user**. An empty code-search result is not proof that a tool is absent. Check scripts, workflow definitions, recent run receipts, source manifests and project-local admission rules. Prefer a proven, compatible, authorized execution substrate over rebuilding an extractor or requiring a different chat product.
+
+For public video corpora, reuse a strict source-identity census (Videos, Shorts, Streams/replays where present), deduplicate stable IDs while retaining surface memberships, independently validate and freeze the observed denominator, and test one authenticated member for full timestamped caption retrieval. Preserve discrepancies with external headline counts rather than forcing equality. Once the canary succeeds, admit bounded, nonduplicated batches from the frozen inventory; keep per-ID failures resumable and route missing captions to authorized audio/ASR and material visual evidence to the relevant modality path under Research. A passing workflow or metadata inventory is not proof of readable captions; inspect actual output, source extent, and each distinct completion stage.
+
+Use the project's existing isolated runner and approved cost, access, retention, privacy and resource limits; do not bypass an unavailable capability, account restriction or authorization gate. Use temporary source payloads and the approved readback path rather than committing bulk raw transcripts/media; preserve compact manifests, provenance, source reconstruction and receipt references at their project owner. Do not launch a persistent daemon or paid executor by default. If no compatible authorized substrate exists, continue the ordinary source-access ladder and report the actual boundary.
+
+**Observed implementation evidence (2026-12-08):** a blocked YouTube whole-channel audit recovered 527 distinct upload IDs and a complete displayed auto-caption track for an authenticated 11-minute canary by reusing the project's existing strict yt-dlp enumerator, independent manifest verifier and in-memory caption probe on a self-hosted runner. Direct web listings and repeated transcript-site attempts had not produced those artifacts. This establishes the route's feasibility in that environment, not universal caption availability, whole-source audit closure, or speech/visual fidelity. Project-specific receipts and scripts remain with the project; recheck runner and source behavior on reuse.
+
 ## 4. Preserve identity and provenance across route changes
 
 Before treating an alternate route as the requested source, verify enough identity to avoid silent substitution. Use the cheapest decisive fields available, such as:
