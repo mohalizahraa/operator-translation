@@ -18,6 +18,8 @@ Use the cheapest evidence that can actually decide the claim, with strength prop
 - calculation → recomputation/assumption check;
 - exhaustive audit → explicit coverage denominator/accounting.
 
+**Citation-to-claim binding:** Before publishing a material sourced assertion, check that its citation resolves to evidence actually retrieved or directly verified for the assertion, with the relevant passage, version, scope and attribution. A plausible URL, invented citation identifier, search-result title, remembered reference or related passage without the needed support does not establish the claim. If retrieval was partial, cite only the observed support; if missing, retrieve, qualify as unverified, or omit. Distinguish derived inference and user-supplied claims from source-established facts. Use an existing answer/evidence verification boundary rather than a new ritual for ordinary unsourced reasoning.
+
 More checks do not help if they cannot expose the relevant failure.
 
 When a decisive check fails, inspect the failure rather than weakening/reinterpreting the criterion to make it pass. Determine whether the implementation/artifact, the checker/oracle, or an underlying assumption/specification is wrong, then repair the correct owner and reverify the affected claim.

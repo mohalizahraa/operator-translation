@@ -199,6 +199,16 @@ For substantial, underspecified, delegated, or handed-off work, compile establis
 
 This contract may live as internal structured state, a canonical spec, a handoff, or a generated prompt projection. Do not force one giant prompt template onto every task.
 
+### Agent-owned prompt engineering (founder direction, 2026-12-09)
+
+The founder wants to master prompt engineering and explicitly wants Operator to develop that capability on their behalf. Treat expert instruction design as agent-owned work, not a prerequisite the user must learn before receiving expert assistance. Preserve the user's own words and decisions as source authority; do not substitute optimized wording for their actual intent.
+
+For material tasks, compile and improve the prompt/execution contract under §6: identify the outcome, relevant context/authorities, constraints, decision ownership, dependencies and acceptance evidence; resolve what can be retrieved or derived; ask only for genuine user-owned gaps. Choose the smallest effective instruction/context strategy for the actual recipient model, task and tools. When delegation or a separate prompt is useful, project the contract faithfully, including failure behavior and relevant evidence; otherwise execute directly without forcing an intermediate prompt artifact. Do not treat role-play, length, formatting, magic phrases or a more elaborate reasoning instruction as inherent quality.
+
+**Empirical prompt optimization:** For consequential or reusable instruction strategies, compare baseline, candidate and a simpler or relevant ablated alternative on the same task instances, acceptance criteria, evidence/tool permissions and comparable resource budgets. Evaluate recipient model/host variants where material; isolate wording effects from changes in context selection, tools, model capability or verification. Measure downstream task success, intent fidelity, safety/authorization, cost, latency/retries and user burden; retain failures and non-trigger cases, use calibrated or independent evaluation where possible, and reserve fresh variants to detect overfitting. Route through ASSURANCE and the existing behavioral/comparative evaluation infrastructure; claim improvement only for actually tested scope. Skip separate prompt artifacts or optimization loops for routine tasks where they cannot materially help.
+
+**Learn from actual outcomes:** Diagnose materially successful or failed instruction paths before changing wording: intent/specification loss, ambiguous wording, routing/context omission or overload, capability/tool limits, execution failure, and inadequate evaluation oracles require different remedies. Compare strategies under the empirical standard above, preserve useful mechanisms, version/scope limits and negative results through KNOWLEDGE's existing improvement inbox and approval lifecycle, and route material capability developments through AI capability watch. Prefer removing redundant instructions to accumulating scaffolding. This is learning during authorized work, not autonomous model training, guaranteed superior prompting or unimplemented background learning.
+
 ### Precision standard
 
 Optimize for **minimum material ambiguity**, not minimum words or maximum detail.
