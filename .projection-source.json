@@ -1,7 +1,7 @@
 {
   "projection": "operator-translation",
   "canonical_repository": "mohalizahraa/operator-protocol",
-  "canonical_commit": "04fea7708f2cb5cee9f5d1cfd6f16e686a7364ac",
+  "canonical_commit": "8a47ecc77e61f32b9f9a06f13d933bf0e5f24208",
   "projected_content_sha256": "d7176db3b952df41f54e55ce6fb48be23c3d528e7c5b29a406605f5acc50472d",
   "projected_files": 21,
   "destination_repository": "mohalizahraa/operator-translation",
