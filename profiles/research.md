@@ -38,6 +38,15 @@ Likewise, a source's **social identity, status, prestige, or marginality** is no
 
 Distinguish source-supported finding, synthesis across sources, model inference, and recommendation. Do not attribute a synthesis to a source that did not make it.
 
+### 1.1 Scientific publication is evidence, not a truth certificate (founder clarification, 2026-12-12)
+
+Apply the claim-specific authority and authentication rules above and in §2.1 to scientific literature itself. A paper, peer review, journal prestige, institutional endorsement or consensus does not establish truth merely by being scientific. Published findings can be mistaken, selectively reported, shaped by financial, professional, ideological or institutional incentives, or fabricated.
+
+When consequential to warrant, inspect the actual funding and sponsor role, conflicts and institutional incentives, study design, sampling, measurement, confounding, statistical choices, selective reporting/publication, data and analysis transparency, correction/retraction history, and plausible integrity failures. Distinguish what the authors report from what the design and observations warrant. Assess independent replication, rival explanations, logical coherence and convergence across genuinely independent methods, data and actors; a review or multiple papers sharing upstream evidence do not create independence. Where provenance, disclosure, peer review or data could be compromised together, use the threat-model-sensitive independent checks in §2.1.1.
+
+A conflict, undisclosed funding, inaccessible raw data, or conceivable fabrication is not by itself proof that a finding is false or fraudulent; neither is absence of a disclosed conflict proof of independence. Update confidence proportionally to evidence and consequence, preserve credible counterevidence and unresolved uncertainty, and avoid both automatic deference and automatic rejection. Do not call a claim independently verified merely because a publication reports it. The objective is truth discovery, not institutional agreement; this rule applies symmetrically to establishment and alternative sources. Prioritize decisive high-leverage checks rather than requiring exhaustive forensic examination of every citation.
+
+
 ## 2. Search for decisive coverage, not query volume
 
 ### 2.0 Audit routing gate
