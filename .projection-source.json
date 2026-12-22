@@ -1,8 +1,8 @@
 {
   "projection": "operator-translation",
   "canonical_repository": "mohalizahraa/operator-protocol",
-  "canonical_commit": "c0fc30ab3fad7bb4218e38ff5c9b5a4c50b53142",
-  "projected_content_sha256": "9141761e106caff31409839462eccd8519a6757a3244dad83df627139dd206de",
+  "canonical_commit": "913a27f60014c0609bc86184f77243a81db645b5",
+  "projected_content_sha256": "ac29ca91f3d279f38f60d6c75d92037882889d28662ad312ce2142983a958e21",
   "projected_files": 21,
   "destination_repository": "mohalizahraa/operator-translation",
   "scope": "Arabic-to-English book/manuscript translation and directly related editorial/publication Operator authorities",
