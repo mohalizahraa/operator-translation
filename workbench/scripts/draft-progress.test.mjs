@@ -73,7 +73,7 @@ test('live bar uses known text-edition denominator, not the different physical P
  const scope={};vm.runInNewContext(source,scope);
  const display=scope.WorkbenchCore.translationProgressDisplay;
  const project={id:88,status:'in_progress',google_doc_url:target,page_count_verified:true,translated_pages:0,pages:559};
- const snapshot={last_labeled_page:112,labeled_sections:112,draft_text_edition_total_pages:KNOWN_TEXT_EDITION_TOTALS[88]};
+ const snapshot={project_id:88,google_doc_id:docId,basis:'source_text_edition',certified_pdf_pages:false,last_labeled_page:112,labeled_sections:112,draft_text_edition_total_pages:KNOWN_TEXT_EDITION_TOTALS[88]};
  const result=display(project,snapshot);
  assert.equal(result.draftPages,112);
  assert.equal(result.draftTotal,560);
@@ -82,11 +82,22 @@ test('live bar uses known text-edition denominator, not the different physical P
  assert.equal(result.verifiedTotal,559);
  assert.equal(result.verifiedPercent,0);
  assert.equal(display({...project,translated_pages:28},snapshot).verifiedPercent,5);
- assert.equal(display(project,{last_labeled_page:112,draft_text_edition_total_pages:null}).draftPercent,null,
+ assert.equal(display(project,{...snapshot,last_labeled_page:112,draft_text_edition_total_pages:null}).draftPercent,null,
    'unknown text-edition denominator must not borrow the physical PDF denominator');
- assert.equal(display(project,{last_labeled_page:561,draft_text_edition_total_pages:560}).draftPercent,null,
+ assert.equal(display(project,{...snapshot,last_labeled_page:561,draft_text_edition_total_pages:560}).draftPercent,null,
    'invalid out-of-range text edition marker cannot produce a misleading full bar');
  assert.equal(display({...project,status:'review'},snapshot).draftPercent,null);
+ assert.equal(display(project,snapshot).draftState,'bounded');
+ assert.equal(display(project,{...snapshot,stale:true}).draftStale,true);
+ assert.equal(display(project,{...snapshot,last_labeled_page:null}).draftState,'unlabeled');
+ assert.equal(display(project,{...snapshot,last_labeled_page:null,stale:true}).draftState,'unavailable');
+ assert.equal(display(project,{...snapshot,draft_text_edition_total_pages:null}).draftState,'unbounded');
+ assert.equal(display(project,{...snapshot,last_labeled_page:561}).draftState,'mismatch');
+ assert.equal(display(project,{...snapshot,certified_pdf_pages:true}).draftPercent,null);
+ assert.equal(display(project,{...snapshot,google_doc_id:'other-doc-id-000'}).draftState,'checking');
+ assert.equal(display(project,{...snapshot,project_id:12}).draftPercent,null);
+ assert.equal(display({...project,google_doc_url:target.replace(docId,'other-doc-id-000')},snapshot).draftPercent,null);
+ assert.equal(display(project,null).draftState,'checking');
 });
 
 test('Compact progress cards: one text label plus one filled track, no explanatory rows',async()=>{
@@ -101,7 +112,7 @@ test('Compact progress cards: one text label plus one filled track, no explanato
  assert.ok(start>=0 && end>start);
  const project={id:88,status:'in_progress',google_doc_url:target,page_count_verified:true,translated_pages:0,pages:559};
  const context={WorkbenchCore:scope.WorkbenchCore,state:{draftProgress:{88:{
-  last_labeled_page:112,labeled_sections:112,draft_text_edition_total_pages:560}}},
+  project_id:88,google_doc_id:docId,basis:'source_text_edition',certified_pdf_pages:false,last_labeled_page:112,labeled_sections:112,draft_text_edition_total_pages:560}}},
   escapeHtml:(x)=>String(x),translationDisplayPages:(p)=>p.translated_pages,
   isTranslated:(p)=>['review','completed','published'].includes(p.status),
   STATUS:{review:'Needs Review',completed:'Completed',published:'Published'}};
@@ -130,6 +141,24 @@ test('Compact progress cards: one text label plus one filled track, no explanato
   assert.doesNotMatch(html,/class="book-draft-progress"|class="translation-stage"/);
   assert.ok(html.length<1000,'compact card markup should not grow without a design review');
  }
+ const original=context.state.draftProgress[88];
+ const draftCases=[
+  [ {...original,last_labeled_page:null,draft_text_edition_total_pages:null},project,'Draft · no page labels',0],
+  [ {...original,last_labeled_page:null,stale:true},project,'Draft · unavailable',0],
+  [ {...original,stale:true},project,'Draft · 112/560 · stale',20],
+  [ {...original,draft_text_edition_total_pages:null},project,'Draft · p. 112',0],
+  [ {...original,last_labeled_page:561},project,'Draft · page mismatch',0],
+  [ {...original,google_doc_id:'other-doc-id-000'},project,'Draft · checking…',0],
+  [ {...original,last_labeled_page:null}, {...project,translated_pages:28},'Verified · 28/559 pages',0],
+ ];
+ for(const [read,row,label,fill] of draftCases){
+   context.state.draftProgress[88]=read;
+   const html=markup.translationProgressMarkup(row,true,true);
+   assert.ok(html.includes(label),label);
+   assert.match(html,new RegExp('class="draft-fill" style="width:'+fill+'%"'));
+   assert.equal((html.match(/data-progress-summary-for=/g)||[]).length,1);
+   assert.equal((html.match(/data-progress-track-for=/g)||[]).length,1);
+ }
  assert.ok(css.includes('.combined-progress-track .draft-fill'));
  const liveStart=appSource.indexOf('function renderTranslationLive() {');
  const liveEnd=appSource.indexOf('function render',liveStart+1);
@@ -138,4 +167,66 @@ test('Compact progress cards: one text label plus one filled track, no explanato
  assert.doesNotMatch(liveBody,/translationStageMarkup\(p\)|draftProgressMarkup\(p\)/);
  assert.match(appSource,/el\.outerHTML=compactProgressMarkup\(current,/);
  assert.match(appSource,/el\.outerHTML=combinedProgressTrack\(current/);
+});
+
+
+test('a response or failure after relinking cannot revive a stale previous document reading',async()=>{
+ const [coreSource,appSource]=await Promise.all([
+  fs.readFile(new URL('../public/model-core.js',import.meta.url),'utf8'),
+  fs.readFile(new URL('../public/app.js',import.meta.url),'utf8')
+ ]);
+ const scope={};vm.runInNewContext(coreSource,scope);
+ const start=appSource.indexOf('async function refreshDraftProgress() {');
+ const end=appSource.indexOf('function scheduleDraftRefresh()',start);
+ const oldProject={id:88,status:'in_progress',google_doc_url:target};
+ const newProject={...oldProject,google_doc_url:target.replace(docId,'other-doc-id-000')};
+ const oldRead={project_id:88,google_doc_id:docId,basis:'source_text_edition',certified_pdf_pages:false,last_labeled_page:112,draft_text_edition_total_pages:560};
+ for(const failure of [false,true]){
+  let settle;
+  const context={
+   WorkbenchCore:scope.WorkbenchCore,state:{projects:[oldProject],draftProgress:{}},
+   draftRefreshInFlight:false,draftBatchOffset:0,
+   document:{hidden:false,querySelectorAll:()=>[]},
+   api:()=>new Promise((resolve,reject)=>{settle=failure?()=>reject(Error('unavailable')):()=>resolve(oldRead);})
+  };
+  const refresh=vm.runInNewContext(appSource.slice(start,end)+'\nrefreshDraftProgress',context);
+  const pending=refresh();
+  context.state.projects=[newProject];settle();
+  await pending;
+  assert.equal(context.state.draftProgress[88],undefined);
+ }
+ // Failure on the same identity retains the last successful read with stale flag.
+ const context={
+  WorkbenchCore:scope.WorkbenchCore,state:{projects:[oldProject],draftProgress:{88:oldRead}},
+  draftRefreshInFlight:false,draftBatchOffset:0,
+  document:{hidden:false,querySelectorAll:()=>[]},api:()=>Promise.reject(Error('unavailable'))
+ };
+ await vm.runInNewContext(appSource.slice(start,end)+'\nrefreshDraftProgress',context)();
+ assert.equal(context.state.draftProgress[88].last_labeled_page,112);
+ assert.equal(context.state.draftProgress[88].stale,true);
+ assert.equal(context.state.draftProgress[88].google_doc_id,docId);
+});
+
+test('project refresh immediately invalidates a cached reading when a Doc or active stage changes',async()=>{
+ const [coreSource,appSource]=await Promise.all([
+  fs.readFile(new URL('../public/model-core.js',import.meta.url),'utf8'),
+  fs.readFile(new URL('../public/app.js',import.meta.url),'utf8')
+ ]);
+ const scope={};vm.runInNewContext(coreSource,scope);
+ const start=appSource.indexOf('function applySharedData(next,{force=false}={}) {');
+ const end=appSource.indexOf('async function refreshActivityData()',start);
+ const p={id:88,status:'in_progress',google_doc_url:target};
+ const read={project_id:88,google_doc_id:docId,basis:'source_text_edition',certified_pdf_pages:false,last_labeled_page:112,draft_text_edition_total_pages:560};
+ const context={
+   WorkbenchCore:scope.WorkbenchCore,state:{projects:[p],draftProgress:{88:read},activity:[],paceEvents:[]},
+   sharedDataSignature:()=>'',render:()=>{}
+ };
+ const apply=vm.runInNewContext(appSource.slice(start,end)+'\napplySharedData',context);
+ apply({projects:[{...p}],revision:'new'});
+ assert.equal(context.state.draftProgress[88],read);
+ apply({projects:[{...p,google_doc_url:target.replace(docId,'other-doc-id-000')}],revision:'next'});
+ assert.equal(context.state.draftProgress[88],undefined);
+ context.state.draftProgress[88]=read;
+ apply({projects:[{...p,status:'review'}],revision:'later'});
+ assert.equal(context.state.draftProgress[88],undefined);
 });
