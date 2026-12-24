@@ -887,8 +887,16 @@ function compactProgressLabel(p) {
     return 'Translated · 100%';
   }
   if(v.draftPercent!==null)
-    return `Draft · ${v.draftPages}/${v.draftTotal} · ${v.draftPercent}%`;
-  if(p.status==='in_progress'&&p.google_doc_url) return 'Draft · syncing…';
+    return v.draftStale ? `Draft · ${v.draftPages}/${v.draftTotal} · stale`
+      : `Draft · ${v.draftPages}/${v.draftTotal} · ${v.draftPercent}%`;
+  // Physical checkpoints outrank unbounded/no-label draft estimates.
+  if(!v.verifiedPages){
+    if(v.draftState==='unbounded')return `Draft · p. ${v.draftPages}${v.draftStale?' · stale':''}`;
+    if(v.draftState==='mismatch')return 'Draft · page mismatch';
+    if(v.draftState==='unavailable')return 'Draft · unavailable';
+    if(v.draftState==='unlabeled')return 'Draft · no page labels';
+    if(v.draftState==='checking')return 'Draft · checking…';
+  }
   return v.verifiedTotal===null
     ? `Verified · ${v.verifiedPages} pages`
     : `Verified · ${v.verifiedPages}/${v.verifiedTotal} pages`;
@@ -910,8 +918,15 @@ function translationProgressMarkup(p, compact=false, showZero=false) {
 function combinedProgressAccessibleLabel(p){
   const v=WorkbenchCore.translationProgressDisplay(p,state.draftProgress[p.id]);
   const translation=v.translatedStatus?'Workflow-reported translation 100 percent':
-    v.draftPercent===null?'Draft percentage unverified':
-    `Draft ${v.draftPages} of ${v.draftTotal} text-edition pages, ${v.draftPercent} percent`;
+    v.draftState==='bounded'?
+      `${v.draftStale?'Last successful draft read (stale)':'Draft'} ${v.draftPages} of ${v.draftTotal} text-edition pages, ${v.draftPercent} percent`:
+    v.draftState==='unbounded'?
+      `${v.draftStale?'Last successful draft read (stale)':'Latest draft read'} has source text-edition label ${v.draftPages}; denominator unknown`:
+    v.draftState==='mismatch'?'Draft page exceeds the known text-edition total; percentage unavailable':
+    v.draftState==='unavailable'?'Draft read failed; no usable prior reading for this document':
+    v.draftState==='unlabeled'?'Draft read found no recognized source text-edition page labels; does not mean empty':
+    v.draftState==='checking'?'Draft read pending':
+    'Draft percentage unverified';
   const verification=v.verifiedTotal===null?'Physical PDF denominator not verified':
     `Source-certified ${v.verifiedPages} of ${v.verifiedTotal} physical PDF pages`;
   return `${translation}. ${verification}. Open book for details.`;
@@ -1903,6 +1918,13 @@ function applySharedData(next,{force=false}={}) {
   const signature=sharedDataSignature(next.projects,state.activity,state.paceEvents);
   const changed=force || signature!==state.liveSignature;
   state.projects=next.projects;
+  // Invalidate the cached draft reading whenever the linked document or
+  // active stage changes. A late response must not revive an old document.
+  const activeProjects=new Map(state.projects.map(p=>[String(p.id),p]));
+  for(const id of Object.keys(state.draftProgress)){
+    if(!WorkbenchCore.draftSnapshotMatches(activeProjects.get(id),state.draftProgress[id]))
+      delete state.draftProgress[id];
+  }
   state.liveRevision=String(next.revision ?? state.liveRevision ?? '');
   state.liveSignature=signature;
   if (changed) render();
@@ -1960,16 +1982,27 @@ async function refreshDraftProgress() {
   draftBatchOffset=(draftBatchOffset+batch.length)%eligible.length;
   try{
     await Promise.all(batch.map(async p=>{
+      const requestedId=WorkbenchCore.draftDocumentId(p.google_doc_url);
+      if(!requestedId)return;
+      const matchesRequest=current=>current?.status==='in_progress'
+        && WorkbenchCore.draftDocumentId(current.google_doc_url)===requestedId;
       try{
         const data=await api(`/api/projects/${p.id}/draft-progress`);
         const current=state.projects.find(q=>q.id===p.id);
-        if(!current||current.status!=='in_progress'||!current.google_doc_url?.includes('/d/'+data.google_doc_id+'/'))return;
+        if(!matchesRequest(current))return;
+        if(!WorkbenchCore.draftSnapshotMatches(current,data)
+          || data.basis!=='source_text_edition' || data.certified_pdf_pages!==false)
+          throw Error('Draft response identity or evidence type did not match.');
         state.draftProgress[p.id]=data;
       }catch(error){
-        state.draftProgress[p.id]={...state.draftProgress[p.id],stale:true,error:String(error?.message||error)};
+        const current=state.projects.find(q=>q.id===p.id);
+        if(!matchesRequest(current))return;
+        const prior=WorkbenchCore.draftSnapshotMatches(current,state.draftProgress[p.id])?state.draftProgress[p.id]:{};
+        state.draftProgress[p.id]={...prior,project_id:p.id,google_doc_id:requestedId,
+          stale:true,error:String(error?.message||error)};
       }
       const current=state.projects.find(q=>q.id===p.id);
-      if(!current)return;
+      if(!matchesRequest(current))return;
       document.querySelectorAll(`[data-progress-summary-for="${p.id}"]`).forEach(el=>{
         el.outerHTML=compactProgressMarkup(current,el.tagName==='STRONG'?'strong':'span');
       });

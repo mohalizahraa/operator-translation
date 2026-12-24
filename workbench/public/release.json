@@ -1,6 +1,6 @@
 {
-  "release_id": "20261027-compact-translation-cards-1",
-  "app_version": "20261027-compact-translation-cards-1",
+  "release_id": "20261223-draft-progress-honesty-stage-1",
+  "app_version": "20261223-draft-progress-honesty-stage-1",
   "css_version": "20261027-compact-translation-cards-1",
-  "description": "Restore minimal one-label, one-bar phone translation dashboard; detailed QA provenance retained in book details"
+  "description": "Staged display-only fix: live draft identity, missing or stale evidence; compact cards preserved."
 }

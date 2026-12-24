@@ -24,6 +24,19 @@
     return fallbackPages;
   }
 
+  // Public Workbench links are normalized Google Docs URLs. Match the exact
+  // document ID, not an old snapshot's project ID or a substring of the URL.
+  function draftDocumentId(raw) {
+    if (typeof raw!=='string') return null;
+    return raw.trim().match(/^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]{12,})(?:[/?#]|$)/)?.[1] || null;
+  }
+
+  function draftSnapshotMatches(project,snapshot) {
+    const id=draftDocumentId(project?.google_doc_url);
+    return Boolean(id && project?.status==='in_progress' && snapshot
+      && Number(snapshot.project_id)===Number(project.id) && snapshot.google_doc_id===id);
+  }
+
   // Display-only math: draft text-edition and physical PDF totals are distinct.
   // An unknown or out-of-range edition denominator cannot produce a draft fill.
   function translationProgressDisplay(project, snapshot) {
@@ -32,22 +45,31 @@
     const stored=Number(project?.translated_pages || 0);
     const verifiedPages=Number.isFinite(stored) && stored>=0 ? Math.floor(stored) : 0;
     const verifiedPercent=verifiedTotal===null ? null : Math.min(100,Math.round(100*verifiedPages/verifiedTotal));
-    const draftPage=Number(snapshot?.last_labeled_page);
-    const draftTotal=Number(snapshot?.draft_text_edition_total_pages);
-    const validDraft=project?.status==='in_progress' && project?.google_doc_url
-      && Number.isSafeInteger(draftPage) && draftPage>0
-      && Number.isSafeInteger(draftTotal) && draftTotal>0 && draftPage<=draftTotal;
-    // Workflow stage is independent evidence of reported translation completion:
-    // do not turn Needs Review / Completed / Published into an empty bar merely
-    // because older projects have no certified-page receipts. Certification
-    // remains precisely the stored, source-bound page numerator above.
+    const activeDraft=project?.status==='in_progress' && Boolean(draftDocumentId(project?.google_doc_url));
+    const observed=draftSnapshotMatches(project,snapshot) ? snapshot : null;
+    const draftStale=Boolean(observed?.stale);
+    const draftPage=Number(observed?.last_labeled_page);
+    const draftTotal=Number(observed?.draft_text_edition_total_pages);
+    const validPage=Boolean(observed && observed.basis==='source_text_edition'
+      && observed.certified_pdf_pages===false
+      && Number.isSafeInteger(draftPage) && draftPage>0);
+    const knownTotal=Number.isSafeInteger(draftTotal) && draftTotal>0;
+    const validDraft=validPage && knownTotal && draftPage<=draftTotal;
+    // Stale values belong only to the same exact document. They may be shown
+    // as the last successful read, but never as current or as a verified count.
+    const draftState=!activeDraft?'inactive':!observed?'checking':
+      validDraft?'bounded':validPage&&!knownTotal?'unbounded':validPage?'mismatch':
+      draftStale?'unavailable':'unlabeled';
+    // Workflow stage is independent evidence of reported translation completion.
+    // Do not turn Needs Formatting / Needs Review / Publish Ready into an empty
+    // bar merely because older projects have no certified-page receipts.
     const translatedStatus=['review','completed','published'].includes(project?.status);
     const draftPercent=validDraft?Math.round(100*draftPage/draftTotal):null;
     const translationPercent=translatedStatus?100:draftPercent;
     const progressBasis=translatedStatus?'workflow_status':validDraft?'source_text_edition':null;
     return {verifiedPages,verifiedTotal,verifiedPercent,
-      draftPages:validDraft?draftPage:null,draftTotal:validDraft?draftTotal:null,
-      draftPercent,translationPercent,progressBasis,translatedStatus};
+      draftPages:validPage?draftPage:null,draftTotal:validDraft?draftTotal:null,
+      draftPercent,translationPercent,progressBasis,translatedStatus,draftState,draftStale};
   }
 
   function statusTransitionAllowed(statusOrder, from, to) {
@@ -126,6 +148,8 @@
     median,
     verifiedFallbackPages,
     estimatedPages,
+    draftDocumentId,
+    draftSnapshotMatches,
     translationProgressDisplay,
     statusTransitionAllowed,
     workflowTransitionAllowed,
